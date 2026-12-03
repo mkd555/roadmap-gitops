@@ -234,6 +234,22 @@ kubectl get secret sqlserver-credentials -n roadmap-test
 
 La valeur du mot de passe SA n’est ni dans Git ni dans ce rapport.
 
+### Incident de démarrage SQL Server et résolution
+
+Le premier démarrage échouait parce que le Secret contenait une valeur vide (`sa-password: 0 bytes`). Les journaux SQL Server ont confirmé que le mot de passe était trop court. Une première tentative de correction n’a pas fonctionné, car la variable shell était vide au moment de créer le Secret.
+
+La valeur initialement saisie pendant le dépannage a été traitée comme compromise et n’a pas été conservée. Un nouveau mot de passe a été saisi à l’invite masquée ; il n’est pas consigné ici. Le Secret affiche ensuite `sa-password: 20 bytes`.
+
+Redémarrage et validation effectués :
+
+```bash
+kubectl rollout restart statefulset/sqlserver -n roadmap-test
+kubectl rollout status statefulset/sqlserver -n roadmap-test --timeout=5m
+kubectl -n roadmap-test get pods,pvc
+```
+
+Résultat constaté : `sqlserver-0` est `Running` et `Ready` (`1/1`), et `data-sqlserver-0` reste `Bound` avec 20 Gi. La PVC n’a pas été supprimée.
+
 Une clé SSH Ed25519 dédiée à Argo CD a été créée sur le VPS. La clé publique a été ajoutée au dépôt GitHub comme Deploy Key en lecture seule ; la clé privée reste sur le VPS :
 
 ```bash
@@ -275,14 +291,14 @@ Résultat confirmé : Secret créé et étiqueté, avec trois clés. La connexio
 | Dépôt GitOps privé | Créé, cloné et manifests poussés selon confirmation utilisateur |
 | Secret SQL Server | Créé selon confirmation utilisateur |
 | Accès Argo CD en lecture seule au dépôt GitHub | Configuré et confirmé |
-| Application Argo CD `roadmap-test` | À confirmer dans l’interface |
-| Pod SQL Server et PVC `Bound` | Pas encore vérifiés |
+| Application Argo CD `roadmap-test` | Créée et synchronisée ; état de santé à rafraîchir dans l’interface |
+| Pod SQL Server et PVC `Bound` | Vérifiés : pod `1/1 Running`, PVC `Bound` (20 Gi) |
 | Images backend/frontend dans GHCR | Pas encore construites/publiées |
 | Jenkins CI et liaison CI→GitOps | Pas encore configurés |
 | Ingress applicatif et TLS | Pas encore configurés |
 | Déploiement production | Non commencé |
 
-La création de l’application Argo CD a été proposée avec le chemin `apps/roadmap/overlays/test`, mais sa création et sa synchronisation ne sont pas encore confirmées.
+L’application Argo CD `roadmap-test` a été créée avec le chemin `apps/roadmap/overlays/test`. La capture initiale indiquait `Synced` et `Progressing`. SQL Server étant désormais prêt, rafraîchir l’interface pour confirmer l’état de santé `Healthy`.
 
 ## 10. Points d’attention avant production
 
@@ -297,8 +313,8 @@ La création de l’application Argo CD a été proposée avec le chemin `apps/r
 
 ## 11. Prochaines étapes de test
 
-1. Confirmer dans Argo CD la création de l’application `roadmap-test` et son état de synchronisation.
-2. Vérifier le StatefulSet, le pod SQL Server et le volume :
+1. Rafraîchir Argo CD et capturer l’application `roadmap-test` en état `Synced` et `Healthy`.
+2. Vérifier le StatefulSet, le pod SQL Server et le volume (déjà vérifiés après correction) :
 
    ```bash
    kubectl -n roadmap-test get statefulset,pods,pvc,services
