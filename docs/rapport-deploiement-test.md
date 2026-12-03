@@ -50,6 +50,7 @@ Le dépôt contient les manifests initiaux de SQL Server :
 | Docker | 29.10.1 |
 | Docker Compose | 5.8.1 |
 | K3s | v1.37.2+k3s1 |
+| Argo CD | v3.6.4 (version visible dans l’interface) |
 | Runtime Kubernetes | containerd 2.3.7-k3s1 |
 | Stockage par défaut | `local-path`, politique `Delete`, `WaitForFirstConsumer` |
 
@@ -291,14 +292,14 @@ Résultat confirmé : Secret créé et étiqueté, avec trois clés. La connexio
 | Dépôt GitOps privé | Créé, cloné et manifests poussés selon confirmation utilisateur |
 | Secret SQL Server | Créé selon confirmation utilisateur |
 | Accès Argo CD en lecture seule au dépôt GitHub | Configuré et confirmé |
-| Application Argo CD `roadmap-test` | Créée et synchronisée ; état de santé à rafraîchir dans l’interface |
+| Application Argo CD `roadmap-test` | Confirmée `Healthy` et `Synced` |
 | Pod SQL Server et PVC `Bound` | Vérifiés : pod `1/1 Running`, PVC `Bound` (20 Gi) |
 | Images backend/frontend dans GHCR | Pas encore construites/publiées |
 | Jenkins CI et liaison CI→GitOps | Pas encore configurés |
 | Ingress applicatif et TLS | Pas encore configurés |
 | Déploiement production | Non commencé |
 
-L’application Argo CD `roadmap-test` a été créée avec le chemin `apps/roadmap/overlays/test`. La capture initiale indiquait `Synced` et `Progressing`. SQL Server étant désormais prêt, rafraîchir l’interface pour confirmer l’état de santé `Healthy`.
+L’application Argo CD `roadmap-test` a été créée avec le chemin `apps/roadmap/overlays/test`. Après le démarrage de SQL Server, l’utilisateur a confirmé l’état `Healthy` et `Synced`.
 
 ## 10. Points d’attention avant production
 
@@ -313,7 +314,7 @@ L’application Argo CD `roadmap-test` a été créée avec le chemin `apps/road
 
 ## 11. Prochaines étapes de test
 
-1. Rafraîchir Argo CD et capturer l’application `roadmap-test` en état `Synced` et `Healthy`.
+1. État de santé Argo CD `Healthy`/`Synced` confirmé ; conserver une capture d’écran comme preuve de déploiement de la base.
 2. Vérifier le StatefulSet, le pod SQL Server et le volume (déjà vérifiés après correction) :
 
    ```bash
