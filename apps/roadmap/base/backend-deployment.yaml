@@ -54,9 +54,9 @@ spec:
                   name: roadmap-backend-secrets
                   key: admin-password
             - name: SPRING_JPA_HIBERNATE_DDL_AUTO
-              value: update
+              value: validate
             - name: SPRING_FLYWAY_ENABLED
-              value: "false"
+              value: "true"
           resources:
             requests:
               cpu: 250m
