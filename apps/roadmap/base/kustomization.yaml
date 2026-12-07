@@ -7,3 +7,4 @@ resources:
   - frontend-service.yaml
   - backend-deployment.yaml
   - backend-service.yaml
+  - roadmap-ingress.yaml
